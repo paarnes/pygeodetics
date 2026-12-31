@@ -17,6 +17,7 @@ def dms2deg(degrees: float, minutes: float, seconds: float, sig_figs: int = 15) 
     Parameters
     ----------
     degrees : float. The degree component of the angle (integer or float). Positive for north/east, negative for south/west.
+        Use -0.0 for south/west angles with magnitude less than one degree.
     minutes : float. The minute component of the angle. Must be between 0 and 59.
     seconds : float. The second component of the angle. Must be between 0 and 59.999... .
     sig_figs : int. Number of significant figures to round the result to (default is 15).
@@ -44,7 +45,7 @@ def dms2deg(degrees: float, minutes: float, seconds: float, sig_figs: int = 15) 
         raise ValueError("Seconds must be in the range [0, 60).")
 
     # Calculate decimal degrees
-    sign = np.sign(degrees)
+    sign = np.copysign(1.0, float(degrees))
     degrees = Decimal(abs(degrees))
     minutes = Decimal(minutes)
     seconds = Decimal(seconds)

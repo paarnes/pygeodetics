@@ -16,20 +16,18 @@ def deg2dms(deg: float, sig_figs: int = 9) -> tuple:
     Parameters
     ----------
     deg : float. Angle in decimal degrees.
-    sig_figs : int. Number of significant figures to round seconds to (default is 15).
+    sig_figs : int. Number of significant figures to round seconds to (default is 9).
 
     Returns
     -------
     A tuple (degrees, minutes, seconds) where:
-        - degrees (int): Integer degrees.
+        - degrees (int or float): Whole degrees, using -0.0 for negative
+          angles with magnitude less than one degree.
         - minutes (int): Integer minutes (0 to 59).
         - seconds (float): Fractional seconds (0 to 59.999...).
     """
     # Use Decimal for precise calculations
     deg = Decimal(deg)
-
-    # Extract sign for handling negative values
-    sign = -1 if deg < 0 else 1
 
     # Take absolute value for calculation
     abs_deg = abs(deg)
@@ -39,10 +37,19 @@ def deg2dms(deg: float, sig_figs: int = 9) -> tuple:
     fractional_degrees = abs_deg - degrees
     minutes = int(fractional_degrees * 60)
     seconds = (fractional_degrees * 60 - minutes) * 60
-
-    # Apply the sign to the degrees
-    degrees *= sign
     seconds = round_to_significant_digits(seconds, sig_figs=sig_figs)
+
+    # Rounding just below a minute can produce 60 seconds.
+    if seconds == 60:
+        seconds = 0.0
+        minutes += 1
+    if minutes == 60:
+        minutes = 0
+        degrees += 1
+
+    # Integer zero cannot carry the direction of a sub-degree angle.
+    if deg.is_signed():
+        degrees = -degrees if degrees else -0.0
     return degrees, minutes, seconds
 
 
